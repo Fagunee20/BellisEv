@@ -1,6 +1,7 @@
 import { createContext, useContext, useState, useEffect } from "react";
 import { login as apiLogin, register as apiRegister } from "../api/auth.js";
 
+
 const AuthContext = createContext();
 
 export function AuthProvider({ children }) {

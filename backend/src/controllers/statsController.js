@@ -1,46 +1,156 @@
-// controllers/statsController.js
 import Fall from "../models/Fall.js";
+import Preset from "../models/Preset.js";
 
+// -----------------------------
+// GET STATISTICS
+// -----------------------------
 export const getStatistics = async (req, res) => {
   try {
-    const { filter = {} } = req.body;
+    const { filter = {}, presetId } = req.body;
 
-    // Build query dynamically
-    const query = { active: true }; // only active cases
+    let filters = { ...filter };
 
-    if (filter.zeitraum) {
-      query.createdAt = {
-        $gte: new Date(filter.zeitraum.start),
-        $lte: new Date(filter.zeitraum.end)
-      };
+    // Load preset if provided
+    if (presetId) {
+      const preset = await Preset.findById(presetId).lean();
+      if (preset && preset.filters) {
+        filters = { ...filters, ...preset.filters };
+      }
     }
 
-    if (filter.wohnort) query.wohnort = filter.wohnort;
-    if (filter.geschlechtsidentitaet) query.geschlechtsidentitaet = filter.geschlechtsidentitaet;
-    if (filter.alter) query.alter = filter.alter;
+    // Helper: only add non-empty filters
+    const match = { active: true };
 
-    // Fetch all matching cases
-    const cases = await Fall.find(query).lean();
-
-    // Initialize stats object
-    const stats = {
-      gesamt: cases.length,
-      wohnort: {},
-      geschlechtsidentitaet: {},
-      alter: {}
+    const addFilter = (key, value) => {
+      if (value !== undefined && value !== null && value !== "") {
+        match[key] = value;
+      }
     };
 
-    // Count values
-    cases.forEach(fall => {
-      if (fall.wohnort) stats.wohnort[fall.wohnort] = (stats.wohnort[fall.wohnort] || 0) + 1;
-      if (fall.geschlechtsidentitaet) stats.geschlechtsidentitaet[fall.geschlechtsidentitaet] = (stats.geschlechtsidentitaet[fall.geschlechtsidentitaet] || 0) + 1;
-      if (fall.alter) stats.alter[fall.alter] = (stats.alter[fall.alter] || 0) + 1;
+    // Role, Gender, Residence, Nationality, Consultation Office
+    addFilter("role", filters.role);
+    addFilter("genderIdentity", filters.genderIdentity);
+    addFilter("residence", filters.residence);
+    addFilter("nationality", filters.nationality);
+    addFilter("consultationOffice", filters.consultationOffice);
+
+    // Date range filter
+    if ((filters.startDate && filters.startDate !== "") || (filters.endDate && filters.endDate !== "")) {
+      match.createdAt = {};
+      if (filters.startDate && filters.startDate !== "") match.createdAt.$gte = new Date(filters.startDate);
+      if (filters.endDate && filters.endDate !== "") match.createdAt.$lte = new Date(filters.endDate);
+      if (Object.keys(match.createdAt).length === 0) delete match.createdAt;
+    }
+
+    // Age range filter
+    if ((filters.ageMin && filters.ageMin !== "") || (filters.ageMax && filters.ageMax !== "")) {
+      match.age = {};
+      if (filters.ageMin && filters.ageMin !== "") match.age.$gte = Number(filters.ageMin);
+      if (filters.ageMax && filters.ageMax !== "") match.age.$lte = Number(filters.ageMax);
+      if (Object.keys(match.age).length === 0) delete match.age;
+    }
+
+    // Run aggregation
+    const statsArray = await Fall.aggregate([
+      { $match: match },
+      {
+        $facet: {
+          total: [{ $count: "value" }],
+          byResidence: [
+            { $group: { _id: "$residence", count: { $sum: 1 } } },
+            { $sort: { count: -1 } },
+          ],
+          byNationality: [
+            { $group: { _id: "$nationality", count: { $sum: 1 } } },
+            { $sort: { count: -1 } },
+          ],
+          byGenderIdentity: [
+            { $group: { _id: "$genderIdentity", count: { $sum: 1 } } },
+            { $sort: { count: -1 } },
+          ],
+          byAge: [
+            { $group: { _id: "$age", count: { $sum: 1 } } },
+            { $sort: { _id: 1 } },
+          ],
+        },
+      },
+    ]);
+
+    const stats = statsArray[0] || {};
+
+    // Helper to convert aggregation result to object
+    const format = (group) => {
+      const result = {};
+      if (!group) return result;
+      group.forEach((item) => {
+        result[item._id || "Unbekannt"] = item.count;
+      });
+      return result;
+    };
+
+    res.json({
+      gesamt: stats.total?.[0]?.value || 0,
+      wohnort: format(stats.byResidence),
+      nationalitaet: format(stats.byNationality),
+      geschlechtsidentitaet: format(stats.byGenderIdentity),
+      alter: format(stats.byAge),
+    });
+  } catch (err) {
+    console.error("STATISTICS ERROR:", err);
+    res.status(500).json({ error: err.message });
+  }
+};
+// -----------------------------
+// SAVE PRESET
+// -----------------------------
+export const savePreset = async (req, res) => {
+  try {
+    const { name, filters, isShared = false, ownerUserId } = req.body;
+
+    const preset = new Preset({
+      name,
+      ownerUserId: ownerUserId || null,
+      isShared,
+      filters,
     });
 
-    res.json(stats);
-
+    await preset.save();
+    res.status(201).json(preset);
   } catch (err) {
-    console.error(err);
+    console.error("PRESET SAVE ERROR:", err);
+    res.status(500).json({ error: err.message });
+  }
+};
+
+// -----------------------------
+// GET PRESET
+// -----------------------------
+export const getPreset = async (req, res) => {
+  try {
+    const { presetId } = req.params;
+    const preset = await Preset.findById(presetId).lean();
+    if (!preset) return res.status(404).json({ error: "Preset not found" });
+    res.json(preset);
+  } catch (err) {
+    console.error("PRESET GET ERROR:", err);
+    res.status(500).json({ error: err.message });
+  }
+};
+
+// -----------------------------
+// LIST PRESETS
+// -----------------------------
+export const listPresets = async (req, res) => {
+  try {
+    const { userId } = req.query;
+
+    const presets = await Preset.find({
+      $or: [{ ownerUserId: userId }, { isShared: true }],
+    }).lean();
+
+    res.json(presets);
+  } catch (err) {
+    console.error("PRESET LIST ERROR:", err);
     res.status(500).json({ error: err.message });
   }
 };

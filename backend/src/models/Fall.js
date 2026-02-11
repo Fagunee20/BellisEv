@@ -5,11 +5,21 @@ import mongoose from "mongoose";
 // Consultation Appointment
 // ----------------------
 const consultationSchema = new mongoose.Schema({
-  date: Date,
+  date: Date, // appointment date
   type: { type: String, enum: ["persönlich", "video", "telefon", "aufsuchend", "schriftlich"] },
   location: { type: String, enum: ["Leipzig Stadt", "Leipzig Land", "Nordsachsen"] },
-  notes: String
+  notes: String,
+
+  // // New fields
+  // requestDate: { type: Date, default: Date.now }, // when the consultation was requested
+  // waitingTime: Number, // in days, automatically calculated
+  // noAppointmentReason: { 
+  //   type: String, 
+  //   enum: ["We are not responsible", "No capacity available", null], 
+  //   default: null 
+  // }
 }, { _id: false });
+
 
 // ----------------------
 // Violence Case
@@ -175,10 +185,34 @@ const fallSchema = new mongoose.Schema({
 
 }, { timestamps: true });
 
+
 // Indexes
 fallSchema.index({ alias: 1 });
 fallSchema.index({ role: 1 });
 fallSchema.index({ consultationOffice: 1 });
 
 const Fall = mongoose.model("Fall", fallSchema);
+
+// // Pre-save hook to calculate waitingTime for consultationAppointments
+// fallSchema.pre("save", function (next) {
+//   if (!this.consultationAppointments) return next();
+
+//   this.consultationAppointments.forEach((app) => {
+//     // Use requestDate or default to now
+//     const requestDate = app.requestDate ? new Date(app.requestDate) : new Date();
+
+//     if (app.date) {
+//       // Appointment scheduled → calculate waiting time
+//       app.waitingTime = Math.round((new Date(app.date) - requestDate) / (1000 * 60 * 60 * 24));
+//       app.noAppointmentReason = undefined; // clear reason if appointment exists
+//     } else if (app.noAppointmentReason === "No capacity available" && app.date) {
+//       app.waitingTime = Math.round((new Date(app.date) - requestDate) / (1000 * 60 * 60 * 24));
+//     } else {
+//       app.waitingTime = null; // either "We are not responsible" or missing info
+//     }
+//   });
+
+//   next();
+// });
+
 export default Fall;

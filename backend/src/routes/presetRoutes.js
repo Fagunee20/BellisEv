@@ -1,7 +1,19 @@
 import express from "express";
-import { getPresets, createPreset, seedPresets } from "../controllers/presetController.js";
+import {
+  savePreset,
+  getPreset,
+  listPresets,
+} from "../controllers/statsController.js";
+
 const router = express.Router();
-router.get("/", getPresets);
-router.post("/", createPreset);
-router.post("/seed", seedPresets);
+
+// POST /api/presets
+router.post("/", savePreset);
+
+// GET /api/presets
+router.get("/", listPresets);
+
+// GET /api/presets/:presetId
+router.get("/:presetId", getPreset);
+
 export default router;

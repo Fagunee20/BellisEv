@@ -23,7 +23,7 @@ app.use("/api/inquiries", inquiryRoutes);
 app.use("/api/fields", fieldRoutes);
 app.use("/api/presets", presetRoutes);
 app.use("/api/users", userRoutes);
-app.use("/api/stats", statsRoutes);
+app.use("/api/statistics", statsRoutes);
 
 const PORT = process.env.PORT || 5000;
 (async () => {

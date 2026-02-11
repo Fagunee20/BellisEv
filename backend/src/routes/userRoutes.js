@@ -12,7 +12,7 @@ router.get("/", requireAuth, adminOnly, getAllUsers);
 router.get("/:id", requireAuth, getUserById);
 
 // Admin or user: update
-router.put("/:id", requireAuth, updateUser);
+router.put("/:id", requireAuth, adminOnly, updateUser);
 
 // Admin only: delete
 router.delete("/:id", requireAuth, adminOnly, deleteUser);

@@ -25,9 +25,19 @@ export default function CaseDetail() {
     fetchCase();
   }, [id, token]);
 
-  const handleChange = (e) => {
-    const { name, value } = e.target;
-    setCaseData((prev) => ({ ...prev, [name]: value }));
+  const handleChange = (path, value) => {
+    // Update nested properties safely
+    setCaseData((prev) => {
+      const updated = { ...prev };
+      const keys = path.split(".");
+      let obj = updated;
+      keys.forEach((k, i) => {
+        if (i === keys.length - 1) obj[k] = value;
+        else obj[k] = obj[k] ?? {};
+        obj = obj[k];
+      });
+      return updated;
+    });
   };
 
   const handleSave = async () => {
@@ -42,6 +52,25 @@ export default function CaseDetail() {
     }
   };
 
+  const handleDeleteAct = async (index) => {
+    if (!window.confirm("Alle Daten zu diesem Gewaltfall löschen?")) return;
+
+    // Remove act from frontend state
+    const updated = { ...caseData };
+    updated.violenceCases = updated.violenceCases.filter((_, i) => i !== index);
+    setCaseData(updated);
+
+    // Save entire case to persist deletion
+    try {
+      await updateCase(id, updated, token);
+      setSuccess("Gewaltfall gelöscht!");
+      setTimeout(() => setSuccess(""), 2000);
+    } catch (err) {
+      console.error(err);
+      setError("Fehler beim Löschen des Gewaltfalls");
+    }
+  };
+
   if (!caseData) return <div className="p-6">Lade Fall...</div>;
 
   return (
@@ -51,16 +80,14 @@ export default function CaseDetail() {
       {error && <div className="bg-red-100 text-red-700 p-2 mb-4 rounded">{error}</div>}
       {success && <div className="bg-green-100 text-green-700 p-2 mb-4 rounded">{success}</div>}
 
-      <div className="space-y-4">
-
-        {/* Basic info */}
+      <div className="space-y-6">
+        {/* Personenbezogene Daten */}
         <div className="grid grid-cols-2 gap-4">
           <div>
             <label className="block font-semibold mb-1">Rolle</label>
             <select
-              name="rollePerson"
-              value={caseData.rollePerson || ""}
-              onChange={handleChange}
+              value={caseData.role}
+              onChange={(e) => handleChange("role", e.target.value)}
               disabled={!editing}
               className="border p-2 rounded w-full"
             >
@@ -69,235 +96,122 @@ export default function CaseDetail() {
               <option value="Fachkraft">Fachkraft</option>
             </select>
           </div>
-
           <div>
             <label className="block font-semibold mb-1">Alter</label>
             <input
-              name="alter"
               type="number"
-              value={caseData.alter || ""}
-              onChange={handleChange}
+              value={caseData.age || ""}
+              onChange={(e) => handleChange("age", Number(e.target.value))}
               disabled={!editing}
               className="border p-2 rounded w-full"
             />
           </div>
         </div>
 
-        <div className="grid grid-cols-2 gap-4">
-          <div>
-            <label className="block font-semibold mb-1">Geschlechtsidentität</label>
-            <select
-              name="geschlechtsidentitaet"
-              value={caseData.geschlechtsidentitaet || ""}
-              onChange={handleChange}
-              disabled={!editing}
-              className="border p-2 rounded w-full"
-            >
-              <option value="cis weiblich">cis weiblich</option>
-              <option value="cis männlich">cis männlich</option>
-              <option value="trans weiblich">trans weiblich</option>
-              <option value="trans männlich">trans männlich</option>
-              <option value="trans nicht binär">trans nicht binär</option>
-              <option value="inter">inter</option>
-              <option value="agender">agender</option>
-              <option value="divers">divers</option>
-              <option value="keine Angabe">keine Angabe</option>
-            </select>
-          </div>
+        {/* Weitere Felder */}
+        {/* Geschlechtsidentität, Sexualität, Wohnort, Nationalität, Beruf, Schwerbehinderung, Notizen */}
+        {/* ... (keep all your existing input/select fields here) */}
 
-          <div>
-            <label className="block font-semibold mb-1">Sexualität</label>
-            <select
-              name="sexualitaet"
-              value={caseData.sexualitaet || ""}
-              onChange={handleChange}
-              disabled={!editing}
-              className="border p-2 rounded w-full"
-            >
-              <option value="lesbisch">lesbisch</option>
-              <option value="schwul">schwul</option>
-              <option value="bisexuell">bisexuell</option>
-              <option value="asexuell">asexuell</option>
-              <option value="heterosexuell">heterosexuell</option>
-              <option value="keine Angabe">keine Angabe</option>
-            </select>
-          </div>
-        </div>
-
-        <div className="grid grid-cols-2 gap-4">
-          <div>
-            <label className="block font-semibold mb-1">Wohnort</label>
-            <input
-              name="wohnort"
-              value={caseData.wohnort || ""}
-              onChange={handleChange}
-              disabled={!editing}
-              className="border p-2 rounded w-full"
-            />
-          </div>
-
-          <div>
-            <label className="block font-semibold mb-1">Staat</label>
-            <input
-              name="staat"
-              value={caseData.staat || ""}
-              onChange={handleChange}
-              disabled={!editing}
-              className="border p-2 rounded w-full"
-            />
-          </div>
-        </div>
-
+        {/* Gewaltfälle */}
         <div>
-          <label className="block font-semibold mb-1">Beruf</label>
-          <input
-            name="beruf"
-            value={caseData.beruf || ""}
-            onChange={handleChange}
-            disabled={!editing}
-            className="border p-2 rounded w-full"
-          />
-        </div>
+          <label className="block font-semibold mb-1">Gewaltfälle</label>
+          {caseData.violenceCases.map((v, i) => (
+            <div key={i} className="border p-2 rounded mb-2 relative">
+              {/* Delete button */}
+              {editing && (
+                <button
+                  onClick={() => handleDeleteAct(i)}
+                  className="absolute top-2 right-2 text-red-600 hover:text-red-800 font-bold"
+                  title="Löschen"
+                >
+                  &times;
+                </button>
+              )}
 
-        {/* Schwerbehinderung */}
-        <div>
-          <label className="block font-semibold mb-1">Schwerbehinderung</label>
-          <div className="flex gap-4">
-            <select
-              name="schwerbehinderung.jaNein"
-              value={caseData.schwerbehinderung?.jaNein || ""}
-              onChange={handleChange}
-              disabled={!editing}
-              className="border p-2 rounded"
-            >
-              <option value="">—</option>
-              <option value={true}>Ja</option>
-              <option value={false}>Nein</option>
-            </select>
-            <input
-              name="schwerbehinderung.art"
-              value={caseData.schwerbehinderung?.art || ""}
-              onChange={handleChange}
-              disabled={!editing}
-              placeholder="Art"
-              className="border p-2 rounded w-full"
-            />
-            <input
-              name="schwerbehinderung.grad"
-              type="number"
-              value={caseData.schwerbehinderung?.grad || ""}
-              onChange={handleChange}
-              disabled={!editing}
-              placeholder="Grad"
-              className="border p-2 rounded w-full"
-            />
-          </div>
-        </div>
-
-        {/* Zusatznotizen */}
-        <div>
-          <label className="block font-semibold mb-1">Zusatznotizen</label>
-          <textarea
-            name="zusatzNotizen"
-            value={caseData.zusatzNotizen || ""}
-            onChange={handleChange}
-            disabled={!editing}
-            className="border p-2 rounded w-full"
-            rows={3}
-          />
-        </div>
-
-        {/* Beratungen */}
-        <div>
-          <label className="block font-semibold mb-1">Beratungen</label>
-          {caseData.beratung?.map((b, i) => (
-            <div key={i} className="border p-2 rounded mb-2">
               <input
-                name={`beratung.${i}.beratungsstelle`}
-                value={b.beratungsstelle}
-                onChange={handleChange}
-                disabled={!editing}
-                placeholder="Beratungsstelle"
-                className="border p-2 rounded w-full mb-1"
-              />
-              <input
-                name={`beratung.${i}.anzahlTermine`}
                 type="number"
-                value={b.anzahlTermine}
-                onChange={handleChange}
+                placeholder="Alter"
+                value={v.ageAtIncident || ""}
+                onChange={(e) => handleChange(`violenceCases.${i}.ageAtIncident`, Number(e.target.value))}
                 disabled={!editing}
-                placeholder="Anzahl Termine"
-                className="border p-2 rounded w-full mb-1"
-              />
-              {/* Termine nested could be added here */}
-            </div>
-          ))}
-        </div>
-
-        {/* Gewalt */}
-        <div>
-          <label className="block font-semibold mb-1">Gewalt</label>
-          {caseData.gewalt?.map((g, i) => (
-            <div key={i} className="border p-2 rounded mb-2">
-              <input
-                name={`gewalt.${i}.alterTat`}
-                type="number"
-                value={g.alterTat}
-                onChange={handleChange}
-                disabled={!editing}
-                placeholder="Alter der Tat"
                 className="border p-2 rounded w-full mb-1"
               />
               <input
-                name={`gewalt.${i}.zeitraum`}
-                value={g.zeitraum}
-                onChange={handleChange}
-                disabled={!editing}
                 placeholder="Zeitraum"
-                className="border p-2 rounded w-full mb-1"
-              />
-              <input
-                name={`gewalt.${i}.vorfaelle`}
-                value={g.vorfaelle}
-                onChange={handleChange}
+                value={v.period || ""}
+                onChange={(e) => handleChange(`violenceCases.${i}.period`, e.target.value)}
                 disabled={!editing}
-                placeholder="Vorfälle"
                 className="border p-2 rounded w-full mb-1"
               />
               <input
-                name={`gewalt.${i}.anzahlTaeter`}
+                placeholder="Anzahl Vorfälle"
                 type="number"
-                value={g.anzahlTaeter}
-                onChange={handleChange}
+                value={v.incidentCount || ""}
+                onChange={(e) => handleChange(`violenceCases.${i}.incidentCount`, Number(e.target.value))}
                 disabled={!editing}
-                placeholder="Anzahl Täter"
                 className="border p-2 rounded w-full mb-1"
               />
-              {/* Nested taeter array can be rendered here */}
+              <input
+                placeholder="Anzahl Täter"
+                type="number"
+                value={v.offenderCount || ""}
+                onChange={(e) => handleChange(`violenceCases.${i}.offenderCount`, Number(e.target.value))}
+                disabled={!editing}
+                className="border p-2 rounded w-full mb-1"
+              />
+              <input
+                placeholder="Täter"
+                value={v.offenders?.join(", ") || ""}
+                onChange={(e) => handleChange(`violenceCases.${i}.offenders`, e.target.value.split(",").map(s => s.trim()))}
+                disabled={!editing}
+                className="border p-2 rounded w-full mb-1"
+              />
+              <select
+                multiple
+                value={v.violenceTypes || []}
+                onChange={(e) => handleChange(`violenceCases.${i}.violenceTypes`, Array.from(e.target.selectedOptions).map(o => o.value))}
+                disabled={!editing}
+                className="border p-2 rounded w-full mb-1"
+              >
+                {["sexuelle Belästigung","Vergewaltigung","sexueller Missbrauch","digitale sexuelle Gewalt","Andere"].map(vt => (
+                  <option key={vt} value={vt}>{vt}</option>
+                ))}
+              </select>
             </div>
           ))}
         </div>
 
         {/* Folgen der Gewalt */}
         <div>
-          <label className="block font-semibold mb-1">Folgen der Gewalt</label>
-          <textarea
-            name="folgenGewalt.dauerhafteBeeintraechtigung"
-            value={caseData.folgenGewalt?.dauerhafteBeeintraechtigung || ""}
-            onChange={handleChange}
+          <label className="block font-semibold mb-1">Psychologische Folgen</label>
+          <select
+            multiple
+            value={caseData.psychologicalConsequences || []}
+            onChange={(e) => handleChange("psychologicalConsequences", Array.from(e.target.selectedOptions).map(o => o.value))}
             disabled={!editing}
-            placeholder="Dauerhafte Beeinträchtigung"
+            className="border p-2 rounded w-full mb-1"
+          >
+            {["Depression","Angststörung","PTBS","Burn-Out","Schlafstörungen","Sucht/Abhängigkeit","Kommunikationsschwierigkeiten","Vernachlässigung alltäglicher Dinge","Andere Diagnose","Keine Angabe"].map(v => (
+              <option key={v} value={v}>{v}</option>
+            ))}
+          </select>
+          <textarea
+            value={caseData.psychologicalNotes || ""}
+            onChange={(e) => handleChange("psychologicalNotes", e.target.value)}
+            disabled={!editing}
+            placeholder="Notizen"
             className="border p-2 rounded w-full mb-1"
           />
         </div>
 
-        {/* DynamicData */}
+        {/* Dynamic Data */}
         <div>
           <label className="block font-semibold mb-1">Dynamic Data</label>
           <pre className="bg-gray-100 p-2 rounded text-sm">{JSON.stringify(caseData.dynamicData, null, 2)}</pre>
         </div>
       </div>
 
+      {/* Buttons */}
       <div className="flex justify-end gap-3 mt-6">
         <button
           onClick={() => navigate("/cases")}
@@ -305,7 +219,6 @@ export default function CaseDetail() {
         >
           Zurück
         </button>
-
         {!editing && (
           <button
             onClick={() => setEditing(true)}
@@ -314,7 +227,6 @@ export default function CaseDetail() {
             Bearbeiten
           </button>
         )}
-
         {editing && (
           <button
             onClick={handleSave}

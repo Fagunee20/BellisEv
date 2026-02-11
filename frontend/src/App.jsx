@@ -13,30 +13,17 @@ import Inquiries from "./pages/Inquiries.jsx";
 import InquiryNew from "./pages/InquiryForm.jsx";
 import Users from "./pages/Users.jsx";
 import Navbar from "./components/Navbar.jsx";
+import Statistics from "./pages/Statistics";
 
 export default function App() {
-  const { user, loading } = useAuth(); // include loading
+  const { user, loading } = useAuth(); // include loading state
 
+  // PrivateRoute component to protect routes
   const PrivateRoute = ({ children, roles }) => {
-    if (loading) return <div>Loading...</div>; // wait until user is loaded
-    if (!user) return <Navigate to="/login" />;
-    if (roles && !roles.includes(user.role)) return <Navigate to="/" />;
-    return children;
-  };
-
-  const renderDashboard = () => {
     if (loading) return <div>Loading...</div>;
     if (!user) return <Navigate to="/login" />;
-    switch (user.role) {
-      case "admin":
-        return <AdminDashboard />;
-      case "erweiterung":
-        return <ErweiterungDashboard />;
-      case "basis":
-        return <BasisDashboard />;
-      default:
-        return <Navigate to="/login" />;
-    }
+    if (roles && !roles.includes(user.role)) return <Navigate to="/" />; // redirect if role not allowed
+    return children;
   };
 
   return (
@@ -47,14 +34,95 @@ export default function App() {
         <Route path="/login" element={<Login />} />
         <Route path="/register" element={<Register />} />
 
-        {/* Private routes */}
-        <Route path="/" element={<PrivateRoute>{renderDashboard()}</PrivateRoute>} />
-        <Route path="/cases" element={<PrivateRoute><Cases /></PrivateRoute>} />
-        <Route path="/cases/new" element={<PrivateRoute><CaseNew /></PrivateRoute>} />
-        <Route path="/cases/:id" element={<PrivateRoute><CaseDetail /></PrivateRoute>} />
-        <Route path="/inquiries" element={<PrivateRoute><Inquiries /></PrivateRoute>} />
-        <Route path="/inquiries/new" element={<PrivateRoute><InquiryNew /></PrivateRoute>} />
-        <Route path="/users" element={<PrivateRoute roles={["admin"]}><Users /></PrivateRoute>} />
+        {/* Dashboard routes */}
+        <Route
+          path="/dashboard/admin"
+          element={
+            <PrivateRoute roles={["admin"]}>
+              <AdminDashboard />
+            </PrivateRoute>
+          }
+        />
+        <Route
+          path="/dashboard/erweiterung"
+          element={
+            <PrivateRoute roles={["erweiterung"]}>
+              <ErweiterungDashboard />
+            </PrivateRoute>
+          }
+        />
+        <Route
+          path="/dashboard/basis"
+          element={
+            <PrivateRoute roles={["basis"]}>
+              <BasisDashboard />
+            </PrivateRoute>
+          }
+        />
+
+        {/* Other private routes */}
+        <Route
+          path="/cases"
+          element={
+            <PrivateRoute roles={["admin", "erweiterung", "basis"]}>
+              <Cases />
+            </PrivateRoute>
+          }
+        />
+        <Route
+          path="/cases/new"
+          element={
+            <PrivateRoute roles={["admin", "erweiterung" , "basis"]}>
+              <CaseNew />
+            </PrivateRoute>
+          }
+        />
+        <Route
+          path="/cases/:id"
+          element={
+            <PrivateRoute roles={["admin", "erweiterung", "basis"]}>
+              <CaseDetail />
+            </PrivateRoute>
+          }
+        />
+        <Route
+          path="/inquiries"
+          element={
+            <PrivateRoute roles={["admin", "erweiterung", "basis"]}>
+              <Inquiries />
+            </PrivateRoute>
+          }
+        />
+        <Route
+          path="/inquiries/new"
+          element={
+            <PrivateRoute roles={["admin", "erweiterung" , "basis"]}>
+              <InquiryNew />
+            </PrivateRoute>
+          }
+        />
+        <Route
+          path="/users"
+          element={
+            <PrivateRoute roles={["admin"]}>
+              <Users />
+            </PrivateRoute>
+          }
+        />
+        <Route
+          path="/statistics"
+          element={
+            <PrivateRoute roles={["admin", "erweiterung" , "basis"]}>
+              <Statistics />
+            </PrivateRoute>
+          }
+        />
+
+        {/* Redirect unknown routes to dashboard based on role */}
+        <Route
+          path="*"
+          element={user ? <Navigate to={`/dashboard/${user.role}`} /> : <Navigate to="/login" />}
+        />
       </Routes>
     </Router>
   );

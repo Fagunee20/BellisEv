@@ -26,6 +26,10 @@
     transform: rotate(360deg);
   }
 }
+.input {
+  @apply w-full mt-1 p-2 border rounded-md;
+}
+
 
 @media (prefers-reduced-motion: no-preference) {
   a:nth-of-type(2) .logo {

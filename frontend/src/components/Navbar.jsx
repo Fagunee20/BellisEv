@@ -37,12 +37,12 @@ export default function Navbar() {
         {/* Show only when logged in */}
         {user && (
           <>
-            <Link className="hover:text-gray-200" to={dashboardLink}>
+            <Link className="text-blue-500 font-semibold" to={dashboardLink}>
               Dashboard
             </Link>
 
             {user.role === "admin" && (
-              <Link className="hover:text-gray-200" to="/users">
+              <Link className="text-blue-500 font-semibold" to="/users">
                 Benutzer
               </Link>
             )}

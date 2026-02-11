@@ -25,7 +25,7 @@ export async function deleteUser(id, token) {
 // Update user role (ADMIN ONLY)
 export async function updateUserRole(id, role, token) {
   const res = await axios.put(
-    `${API_URL}/users/${id}/role`,
+    `${API_URL}/users/${id}`,
     { role },
     {
       headers: {
