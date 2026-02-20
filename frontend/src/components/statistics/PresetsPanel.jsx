@@ -7,24 +7,47 @@ export default function PresetsPanel({ filters, setFilters, userId }) {
   const [shared, setShared] = useState(false);
 
   const loadPresets = async () => {
-    const res = await listPresets(userId);
-    setPresets(res.data);
+    try {
+      const res = await listPresets(userId);
+      setPresets(res.data);
+    } catch (e) {
+      console.error("Fehler beim Laden der Presets:", e);
+    }
   };
 
   useEffect(() => {
-    loadPresets();
-  }, []);
+    if (userId) loadPresets();
+  }, [userId]);
 
   const save = async () => {
     if (!name) return alert("Bitte Namen eingeben");
-    await savePreset(name, filters, shared, userId);
-    setName("");
-    loadPresets();
+
+    try {
+      await savePreset(name, filters, shared, userId);
+      setName("");
+      loadPresets();
+    } catch (e) {
+      console.error("Fehler beim Speichern:", e);
+    }
   };
 
   const load = async (id) => {
-    const res = await getPreset(id);
-    setFilters(res.data.filters);
+    if (!id) return;
+
+    try {
+      const res = await getPreset(id);
+
+      // Ensures only valid filter fields are set
+      setFilters({
+        startDate: res.data.filters.startDate || "",
+        endDate: res.data.filters.endDate || "",
+        residence: res.data.filters.residence || "",
+        nationality: res.data.filters.nationality || "",
+        genderIdentity: res.data.filters.genderIdentity || ""
+      });
+    } catch (e) {
+      console.error("Fehler beim Laden des Presets:", e);
+    }
   };
 
   return (
@@ -54,12 +77,10 @@ export default function PresetsPanel({ filters, setFilters, userId }) {
         Preset speichern
       </button>
 
-      <select
-        className="input"
-        onChange={e => load(e.target.value)}
-      >
+      <select className="input" onChange={e => load(e.target.value)}>
         <option value="">Preset laden …</option>
-        {presets.map(p => (
+
+        {presets.map((p) => (
           <option key={p._id} value={p._id}>
             {p.name}
           </option>

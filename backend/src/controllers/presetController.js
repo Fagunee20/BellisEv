@@ -1,13 +1,19 @@
 import Preset from "../models/Preset.js";
 
-export async function getPresets(req, res) {
+// -----------------------------
+// GET PRESET
+// -----------------------------
+export const getPreset = async (req, res) => {
   try {
-    const presets = await Preset.find().sort({ name: 1 });
-    res.json(presets);
+    const { presetId } = req.params;
+    const preset = await Preset.findById(presetId).lean();
+    if (!preset) return res.status(404).json({ error: "Preset not found" });
+    res.json(preset);
   } catch (err) {
+    console.error("PRESET GET ERROR:", err);
     res.status(500).json({ error: err.message });
   }
-}
+};
 
 export async function createPreset(req, res) {
   try {
@@ -32,3 +38,44 @@ export async function seedPresets(req, res) {
     res.status(500).json({ error: err.message });
   }
 }
+
+// -----------------------------
+// SAVE PRESET
+// -----------------------------
+export const savePreset = async (req, res) => {
+  try {
+    const { name, filters, isShared = false, ownerUserId } = req.body;
+
+    const preset = new Preset({
+      name,
+      ownerUserId: ownerUserId || null,
+      isShared,
+      filters,
+    });
+
+    await preset.save();
+    res.status(201).json(preset);
+  } catch (err) {
+    console.error("PRESET SAVE ERROR:", err);
+    res.status(500).json({ error: err.message });
+  }
+};
+
+
+// -----------------------------
+// LIST PRESETS
+// -----------------------------
+export const listPresets = async (req, res) => {
+  try {
+    const { userId } = req.query;
+
+    const presets = await Preset.find({
+      $or: [{ ownerUserId: userId }, { isShared: true }],
+    }).lean();
+
+    res.json(presets);
+  } catch (err) {
+    console.error("PRESET LIST ERROR:", err);
+    res.status(500).json({ error: err.message });
+  }
+};

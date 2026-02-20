@@ -1,5 +1,6 @@
 import express from "express";
-import { getStatistics, savePreset, getPreset, listPresets } from "../controllers/statsController.js";
+import { getStatistics} from "../controllers/statsController.js";
+import { savePreset, getPreset, listPresets } from "../controllers/presetController.js";
 
 const router = express.Router();
 

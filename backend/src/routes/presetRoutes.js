@@ -3,7 +3,7 @@ import {
   savePreset,
   getPreset,
   listPresets,
-} from "../controllers/statsController.js";
+} from "../controllers/presetController.js";
 
 const router = express.Router();
 

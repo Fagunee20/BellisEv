@@ -1,16 +1,26 @@
+// backend/src/models/Preset.js
 import mongoose from "mongoose";
 
-const presetSchema = new mongoose.Schema({
-  name: { type: String, required: true },
-  ownerUserId: { type: mongoose.Schema.Types.ObjectId, ref: "User", default: null }, // null = global
-  isShared: { type: Boolean, default: false },
-  filters: {
-    zeitraum: { start: Date, end: Date },
-    wohnort: String,
-    geschlechtsidentitaet: String,
-    alter: Number,
-    nationalitaet: String
-  }
-}, { timestamps: true });
+const presetSchema = new mongoose.Schema(
+  {
+    name: { type: String, required: true },
+    ownerUserId: { type: mongoose.Schema.Types.ObjectId, ref: "User", default: null },
+    isShared: { type: Boolean, default: false },
 
-export default mongoose.model("Preset", presetSchema);
+    // Must match defaultFilters structure
+    filters: {
+      zeitraum: {
+        start: { type: String, default: "" }, // keep as string (YYYY-MM-DD)
+        end: { type: String, default: "" }
+      },
+      residence: { type: String, default: "" },
+      nationality: { type: String, default: "" },
+      genderIdentity: { type: String, default: "" },
+      role: { type: String, default: "" }
+    }
+  },
+  { timestamps: true }
+);
+
+const Preset = mongoose.model("Preset", presetSchema);
+export default Preset;

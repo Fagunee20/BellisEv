@@ -7,15 +7,29 @@ export default function StatisticsResult({ stats }) {
     );
   }
 
+  // Detect if all groups are empty
+  const noData =
+    (!stats.wohnort || Object.keys(stats.wohnort).length === 0) &&
+    (!stats.nationalitaet || Object.keys(stats.nationalitaet).length === 0) &&
+    (!stats.geschlechtsidentitaet ||
+      Object.keys(stats.geschlechtsidentitaet).length === 0);
+
+  if (noData) {
+    return (
+      <div className="bg-red-100 text-red-700 p-6 rounded-lg text-center">
+        ⚠️ Keine passenden Statistiken gefunden — bitte Filter anpassen.
+      </div>
+    );
+  }
+
   const renderBlock = (title, data) => {
     const entries = Object.entries(data || {});
-
     return (
       <div className="mb-6">
         <h3 className="font-semibold text-lg mb-2">{title}</h3>
 
         {entries.length === 0 ? (
-          <div className="text-gray-400 italic">Keine Daten</div>
+          <div className="text-gray-400">Keine Daten</div>
         ) : (
           entries.map(([key, value]) => (
             <div key={key} className="flex justify-between border-b py-1">
@@ -37,7 +51,6 @@ export default function StatisticsResult({ stats }) {
       {renderBlock("Wohnort", stats.wohnort)}
       {renderBlock("Nationalität", stats.nationalitaet)}
       {renderBlock("Geschlechtsidentität", stats.geschlechtsidentitaet)}
-      {renderBlock("Alter", stats.alter)}
     </div>
   );
 }

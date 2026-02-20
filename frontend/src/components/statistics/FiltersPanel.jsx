@@ -5,93 +5,79 @@ export default function FiltersPanel({ filters, setFilters }) {
 
       {/* Zeitraum */}
       <div>
-        <label className="block mb-1">Zeitraum Start</label>
+        <label>Startdatum</label>
         <input
           type="date"
-          value={filters.zeitraum.start}
+          value={filters.zeitraum?.start || ""}
           onChange={(e) =>
-            setFilters(f => ({ ...f, zeitraum: { ...f.zeitraum, start: e.target.value } }))
+            setFilters({
+              ...filters,
+              zeitraum: { ...filters.zeitraum, start: e.target.value }
+            })
           }
-          className="border p-2 rounded w-full"
+          className="border p-2 w-full rounded"
         />
       </div>
 
       <div>
-        <label className="block mb-1">Zeitraum Ende</label>
+        <label>Enddatum</label>
         <input
           type="date"
-          value={filters.zeitraum.end}
+          value={filters.zeitraum?.end || ""}
           onChange={(e) =>
-            setFilters(f => ({ ...f, zeitraum: { ...f.zeitraum, end: e.target.value } }))
+            setFilters({
+              ...filters,
+              zeitraum: { ...filters.zeitraum, end: e.target.value }
+            })
           }
-          className="border p-2 rounded w-full"
+          className="border p-2 w-full rounded"
         />
       </div>
 
-      {/* Wohnort */}
+      {/* Residence */}
       <div>
-        <label className="block mb-1">Wohnort</label>
+        <label>Wohnort</label>
         <input
-          value={filters.wohnort}
-          onChange={(e) => setFilters(f => ({ ...f, wohnort: e.target.value }))}
-          className="border p-2 rounded w-full"
+          value={filters.residence}
+          onChange={(e) =>
+            setFilters({ ...filters, residence: e.target.value })
+          }
+          className="border p-2 w-full rounded"
         />
       </div>
 
       {/* Nationalität */}
       <div>
-        <label className="block mb-1">Nationalität</label>
-        <input
-          value={filters.nationalitaet}
-          onChange={(e) => setFilters(f => ({ ...f, nationalitaet: e.target.value }))}
-          className="border p-2 rounded w-full"
-        />
-      </div>
-
-      {/* Geschlechtsidentität */}
-      <div>
-        <label className="block mb-1">Geschlechtsidentität</label>
-        <input
-          value={filters.geschlechtsidentitaet}
-          onChange={(e) => setFilters(f => ({ ...f, geschlechtsidentitaet: e.target.value }))}
-          className="border p-2 rounded w-full"
-        />
-      </div>
-
-      {/* Alter */}
-      <div className="grid grid-cols-2 gap-2">
-        <div>
-          <label className="block mb-1">Alter min</label>
-          <input
-            type="number"
-            value={filters.ageMin}
-            onChange={(e) => setFilters(f => ({ ...f, ageMin: e.target.value }))}
-            className="border p-2 rounded w-full"
-          />
-        </div>
-        <div>
-          <label className="block mb-1">Alter max</label>
-          <input
-            type="number"
-            value={filters.ageMax}
-            onChange={(e) => setFilters(f => ({ ...f, ageMax: e.target.value }))}
-            className="border p-2 rounded w-full"
-          />
-        </div>
-      </div>
-
-      {/* Rolle */}
-      <div>
-        <label className="block mb-1">Rolle</label>
+        <label>Nationalität</label>
         <select
-          value={filters.role}
-          onChange={(e) => setFilters(f => ({ ...f, role: e.target.value }))}
-          className="border p-2 rounded w-full"
+          value={filters.nationality}
+          onChange={(e) =>
+            setFilters({ ...filters, nationality: e.target.value })
+          }
+          className="border p-2 w-full rounded"
         >
           <option value="">Alle</option>
-          <option value="Betroffene:r">Betroffene:r</option>
-          <option value="Angehörige:r">Angehörige:r</option>
-          <option value="Fachkraft">Fachkraft</option>
+          <option value="deutsch">Deutsch</option>
+          <option value="nicht deutsch">Nicht Deutsch</option>
+        </select>
+      </div>
+
+      {/* Gender Identity */}
+      <div>
+        <label>Geschlechtsidentität</label>
+        <select
+          value={filters.genderIdentity}
+          onChange={(e) =>
+            setFilters({ ...filters, genderIdentity: e.target.value })
+          }
+          className="border p-2 w-full rounded"
+        >
+          <option value="">Alle</option>
+          <option value="cis weiblich">Cis Weiblich</option>
+          <option value="cis männlich">Cis Männlich</option>
+          <option value="trans weiblich">Trans Weiblich</option>
+          <option value="trans männlich">Trans Männlich</option>
+          <option value="nicht binär">Nicht Binär</option>
         </select>
       </div>
     </div>
