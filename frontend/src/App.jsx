@@ -15,6 +15,7 @@ import Users from "./pages/Users.jsx";
 import Navbar from "./components/Navbar.jsx";
 import Statistics from "./pages/Statistics";
 
+
 export default function App() {
   const { user, loading } = useAuth(); // include loading state
 
@@ -124,6 +125,7 @@ export default function App() {
           element={user ? <Navigate to={`/dashboard/${user.role}`} /> : <Navigate to="/login" />}
         />
       </Routes>
+     
     </Router>
   );
 }

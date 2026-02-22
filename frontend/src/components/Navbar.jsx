@@ -1,6 +1,7 @@
 import { Link, useNavigate } from "react-router-dom";
 import { useAuth } from "../context/authContext.jsx";
 import bellisLogo from "../images/bellislogo.svg"; // adjust path
+import bottomImage from "../images/footer-image.png";
 
 export default function Navbar() {
   const { user, logout } = useAuth();
@@ -53,7 +54,7 @@ export default function Navbar() {
 
             <button
               onClick={handleLogout}
-              className="bg-red-500 px-3 py-1 rounded hover:bg-red-600"
+              className="bg-red-500 px-3 py-1 rounded hover:bg-red-200"
             >
               Logout
             </button>
@@ -63,10 +64,10 @@ export default function Navbar() {
         {/* If not logged in */}
         {!user && (
           <>
-            <Link className="hover:text-gray-200" to="/login">
+            <Link className="text-blue-500 hover:text-gray-200 font-semibold" to="/login">
               Login
             </Link>
-            <Link className="hover:text-gray-200" to="/register">
+            <Link className=" text-blue-500 hover:text-gray-200 font-semibold" to="/register">
               Register
             </Link>
           </>

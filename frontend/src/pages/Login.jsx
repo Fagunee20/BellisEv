@@ -1,6 +1,7 @@
 import { useState } from "react";
 import { useAuth } from "../context/authContext.jsx";
 import { useNavigate } from "react-router-dom";
+import faviconImg from "../images/Favicon.png";
 
 export default function LoginPage() {
   const { login } = useAuth();
@@ -31,7 +32,11 @@ export default function LoginPage() {
 
   return (
     <div className="flex justify-center items-center h-screen bg-gray-100">
-      <form onSubmit={handleSubmit} className="bg-white p-6 rounded shadow-md w-96">
+      <form onSubmit={handleSubmit} className="bg-white p-8 rounded shadow-md w-100">
+        <img
+                src={faviconImg}
+                className="w-full h-50 object-contain p-4 "
+              />
         <h1 className="text-2xl font-bold mb-4 text-center">Login</h1>
         {error && <div className="bg-red-100 text-red-700 p-2 mb-4 rounded">{error}</div>}
 
@@ -61,7 +66,7 @@ export default function LoginPage() {
 
         <button
           type="submit"
-          className="bg-blue-600 text-white p-2 rounded w-full hover:bg-blue-700 transition"
+          className="bg-blue-800 text-white p-2 rounded w-full hover:bg-blue-900 transition"
         >
           Login
         </button>
