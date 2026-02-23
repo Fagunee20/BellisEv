@@ -14,16 +14,15 @@ import InquiryNew from "./pages/InquiryForm.jsx";
 import Users from "./pages/Users.jsx";
 import Navbar from "./components/Navbar.jsx";
 import Statistics from "./pages/Statistics";
-
+import Settings from "./pages/Settings.jsx"; // ✅ ADD
 
 export default function App() {
-  const { user, loading } = useAuth(); // include loading state
+  const { user, loading } = useAuth();
 
-  // PrivateRoute component to protect routes
   const PrivateRoute = ({ children, roles }) => {
     if (loading) return <div>Loading...</div>;
     if (!user) return <Navigate to="/login" />;
-    if (roles && !roles.includes(user.role)) return <Navigate to="/" />; // redirect if role not allowed
+    if (roles && !roles.includes(user.role)) return <Navigate to="/" />;
     return children;
   };
 
@@ -73,7 +72,7 @@ export default function App() {
         <Route
           path="/cases/new"
           element={
-            <PrivateRoute roles={["admin", "erweiterung" , "basis"]}>
+            <PrivateRoute roles={["admin", "erweiterung", "basis"]}>
               <CaseNew />
             </PrivateRoute>
           }
@@ -97,7 +96,7 @@ export default function App() {
         <Route
           path="/inquiries/new"
           element={
-            <PrivateRoute roles={["admin", "erweiterung" , "basis"]}>
+            <PrivateRoute roles={["admin", "erweiterung", "basis"]}>
               <InquiryNew />
             </PrivateRoute>
           }
@@ -113,19 +112,28 @@ export default function App() {
         <Route
           path="/statistics"
           element={
-            <PrivateRoute roles={["admin", "erweiterung" , "basis"]}>
+            <PrivateRoute roles={["admin", "erweiterung", "basis"]}>
               <Statistics />
             </PrivateRoute>
           }
         />
 
-        {/* Redirect unknown routes to dashboard based on role */}
+        ✅ Settings route
+        <Route
+          path="/settings"
+          element={
+            <PrivateRoute roles={["admin", "erweiterung", "basis"]}>
+              <Settings />
+            </PrivateRoute>
+          }
+        />
+
+        {/* Redirect unknown routes */}
         <Route
           path="*"
           element={user ? <Navigate to={`/dashboard/${user.role}`} /> : <Navigate to="/login" />}
         />
       </Routes>
-     
     </Router>
   );
 }

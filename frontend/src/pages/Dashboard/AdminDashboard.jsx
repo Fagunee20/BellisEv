@@ -1,12 +1,18 @@
 import { Link } from "react-router-dom";
 import { FaPlus, FaFolder, FaUsers, FaChartBar, FaCogs, FaDatabase } from "react-icons/fa";
+import AnfrageImg from "../../images/New_Anfrage.png";
+import UsersImg from "../../images/User1.png";
+import CaseImg from "../../images/New_Case.png";
+import AllCaseImg from "../../images/New_CaseList.png";
+import StatisticsImg from "../../images/Statistics.png";
+import SettingsImg from "../../images/Settings.png";
 
 export default function AdminDashboard() {
   return (
     <div className="min-h-screen bg-gray-50 p-20 flex flex-col items-center">
       {/* Header */}
       <header className="mb-12 text-center">
-        <h1 className="text-4xl font-bold mb-2">Admin Dashboard</h1>
+        <h1 className="text-4xl font-bold tracking-tight mb-2">Admin Dashboard</h1>
         <p className="text-gray-700 text-lg">
           Volle Kontrolle über alle Module.
         </p>
@@ -15,24 +21,30 @@ export default function AdminDashboard() {
       {/* Action Cards */}
       <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-8 w-full max-w-6xl p-5">
         {/* Neue Anfrage */}
-        <Link
-          to="/inquiries/new"
-          className="bg-white rounded-xl shadow-lg px-10 py-10 flex flex-col items-center hover:shadow-2xl transition min-h-[400px]"
+       <Link
+        to="/inquiries/new"
+        className="bg-white rounded-xl shadow-lg px-10 py-10 flex flex-col items-center hover:shadow-2xl transition min-h-[400px]"
         >
-          <FaPlus size={100} style={{ color: "#b6ceebff", marginBottom: "1.5rem" }} />
-          <h1 className="font-semibold text-3xl mb-4 text-center">Neue Anfrage</h1>
-          <p className="text-gray-600 text-center">
-            Legen Sie eine neue Anfrage an.
-          </p>
-        </Link>
+      <img
+          src={AnfrageImg}
+          alt="Neue Anfrage"
+          className="w-35 h-35 object-contain p-1 "
+      />
+  <h1 className="text-2xl font-semibold tracking-tight mb-3 text-center p-1">Neue Anfrage</h1>
+  <p className="text-gray-600 text-center">Legen Sie eine neue Anfrage an.</p>
+</Link>
 
         {/* Neuer Fall */}
         <Link
           to="/cases/new"
           className="bg-white rounded-xl shadow-lg px-10 py-10 flex flex-col items-center hover:shadow-2xl transition min-h-[400px]"
         >
-          <FaFolder size={100} style={{ color: "#b6ceebff", marginBottom: "1.5rem" }} />
-          <h1 className="font-semibold text-3xl mb-4 text-center">Neuer Fall</h1>
+          <img
+          src={CaseImg}
+          alt="Case"
+          className="w-35 h-35 object-contain p-1 "
+      />
+          <h1 className="text-2xl font-semibold tracking-tight mb-3 text-center p-1">Neuer Fall</h1>
           <p className="text-gray-600 text-center">
             Erstellen Sie einen neuen Beratungsfall.
           </p>
@@ -43,8 +55,12 @@ export default function AdminDashboard() {
           to="/cases"
           className="bg-white rounded-xl shadow-lg px-10 py-10 flex flex-col items-center hover:shadow-2xl transition min-h-[400px]"
         >
-          <FaUsers size={100} style={{ color: "#b6ceebff", marginBottom: "1.5rem" }} />
-          <h1 className="font-semibold text-3xl mb-4 text-center">Alle Fälle</h1>
+         <img
+          src={AllCaseImg}
+          alt="Case"
+          className="w-33 h-33 object-contain p-1 "
+      />
+          <h1 className="text-2xl font-semibold tracking-tight mb-3 text-center p-1">Alle Fälle</h1>
           <p className="text-gray-600 text-center">
             Sehen und verwalten Sie alle Fälle.
           </p>
@@ -55,8 +71,12 @@ export default function AdminDashboard() {
           to="/users"
           className="bg-white rounded-xl shadow-lg px-10 py-10 flex flex-col items-center hover:shadow-2xl transition min-h-[400px]"
         >
-          <FaUsers size={100} style={{ color: "#b6ceebff", marginBottom: "1.5rem" }} />
-          <h1 className="font-semibold text-3xl mb-4 text-center">Users</h1>
+          <img
+          src={UsersImg}
+          alt="Users"
+          className="w-34 h-34 object-contain p-1 "
+      />
+          <h1 className="text-2xl font-semibold tracking-tight mb-3 text-center p-1 ">Users</h1>
           <p className="text-gray-600 text-center">
             Verwalten Sie Benutzer und Rollen.
           </p>
@@ -69,8 +89,28 @@ export default function AdminDashboard() {
           to="/statistics"
           className="bg-white rounded-xl shadow-lg px-10 py-10 flex flex-col items-center hover:shadow-2xl transition min-h-[400px]"
         >
-          <FaChartBar size={100} style={{ color: "#b6ceebff", marginBottom: "1.5rem" }} />
-          <h1 className="font-semibold text-3xl mb-4 text-center">Statistiken</h1>
+          <img
+          src={StatisticsImg}
+          alt="Users"
+          className="w-34 h-34 object-contain p-1 "
+      />
+          <h1 className="text-2xl font-semibold tracking-tight mb-3 text-center p-1">Statistiken</h1>
+          <p className="text-gray-600 text-center">
+            Relevante Statistiken und Reports abrufen.
+          </p>
+        </Link>
+
+         {/* Settings */}
+        <Link
+          to="/settings"
+          className="bg-white rounded-xl shadow-lg px-10 py-10 flex flex-col items-center hover:shadow-2xl transition min-h-[400px]"
+        >
+          <img
+          src={SettingsImg}
+          alt="Users"
+          className="w-34 h-34 object-contain p-1 "
+      />
+          <h1 className="text-2xl font-semibold tracking-tight mb-3 text-center p-1">Settings</h1>
           <p className="text-gray-600 text-center">
             Relevante Statistiken und Reports abrufen.
           </p>
