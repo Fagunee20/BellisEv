@@ -1,7 +1,7 @@
 import { Link, useNavigate } from "react-router-dom";
 import { useAuth } from "../context/authContext.jsx";
-import bellisLogo from "../images/bellislogo.svg"; // adjust path
-import bottomImage from "../images/footer-image.png";
+import bellisLogo from "../images/bellislogo.svg";
+import { Power } from "lucide-react";
 
 export default function Navbar() {
   const { user, logout } = useAuth();
@@ -12,62 +12,69 @@ export default function Navbar() {
     navigate("/login");
   };
 
-  // Determine dashboard link based on role
-  const dashboardLink = user?.role === "admin"
-    ? "/dashboard/admin"
-    : user?.role === "erweiterung"
-    ? "/dashboard/erweiterung"
-    : user?.role === "basis"
-    ? "/"
-    : "/";
+  const userSettingsLink = "/settings";
+
+  const dashboardLink =
+    user?.role === "admin"
+      ? "/dashboard/admin"
+      : user?.role === "erweiterung"
+      ? "/dashboard/erweiterung"
+      : "/";
 
   return (
-    <nav className="bg-grey-100 text-white px-8 py-4 flex justify-between items-center shadow-md">
+    <nav className="bg-gray-100 px-8 py-4 flex justify-between items-center shadow-md">
       {/* Left: Logo + App Name */}
       <div className="flex items-center space-x-2">
         <Link to={user ? dashboardLink : "/"}>
-          <img src={bellisLogo} alt="Bellis Logo" className="h-15" />
+          <img src={bellisLogo} alt="Bellis Logo" className="h-12" />
         </Link>
-        <Link to={user ? dashboardLink : "/"} className="text-xl font-bold hover:text-gray-200">
-          BellisApp
-        </Link>
+
+       
       </div>
 
       {/* Right: Navigation links */}
-      <div className="flex space-x-4 items-center">
-        {/* Show only when logged in */}
-        {user && (
+      <div className="flex space-x-6 items-center">
+        {user ? (
           <>
-            <Link className="text-blue-500 font-semibold" to={dashboardLink}>
+            <Link className="text-black font-semibold" to={dashboardLink}>
               Dashboard
             </Link>
 
-            {user.role === "admin" && (
-              <Link className="text-blue-500 font-semibold" to="/users">
-                Benutzer
-              </Link>
-            )}
+            {/* Hover Dropdown */}
+            <div className="relative group">
+              <div className="text-black font-semibold cursor-pointer">
+                {user.name}
+              </div>
 
-            <span className="text-blue-500 font-semibold">
-              {user.name} ({user.role})
-            </span>
+              <div
+                className="absolute right-0 mt-3 w-56 bg-white rounded-xl shadow-xl border border-gray-100 p-4
+                           opacity-0 invisible group-hover:opacity-100 group-hover:visible
+                           translate-y-2 group-hover:translate-y-0
+                           transition-all duration-200 z-50"
+              >
+                <p className="text-sm font-semibold text-gray-800">{user.name}</p>
+                <p className="text-sm text-gray-500 mb-3">Role: {user.role}</p>
 
-            <button
-              onClick={handleLogout}
-              className="bg-red-500 px-3 py-1 rounded hover:bg-red-200"
-            >
-              Logout
+                <Link
+                  to={userSettingsLink}
+                  className="block text-sm text-blue-600 hover:underline"
+                >
+                  Settings
+                </Link>
+              </div>
+            </div>
+
+            {/* Logout stays outside */}
+            <button onClick={handleLogout} title="Logout" className="p-1">
+              <Power className="text-red-400 hover:text-red-600 transition" size={28} />
             </button>
           </>
-        )}
-
-        {/* If not logged in */}
-        {!user && (
+        ) : (
           <>
-            <Link className="text-blue-500 hover:text-gray-200 font-semibold" to="/login">
+            <Link className="text-blue-500 hover:text-blue-700 font-semibold" to="/login">
               Login
             </Link>
-            <Link className=" text-blue-500 hover:text-gray-200 font-semibold" to="/register">
+            <Link className="text-blue-500 hover:text-blue-700 font-semibold" to="/register">
               Register
             </Link>
           </>

@@ -12,7 +12,10 @@ export default function AdminDashboard() {
     <div className="min-h-screen bg-gray-50 p-20 flex flex-col items-center">
       {/* Header */}
       <header className="mb-12 text-center">
-        <h1 className="text-4xl font-bold tracking-tight mb-2">Admin Dashboard</h1>
+       <h1 className="text-5xl font-bold tracking-tight mb-2 drop-shadow-sm">
+  <span className="text-yellow-500">Admin</span>{" "}
+  <span>Dashboard</span>
+</h1>
         <p className="text-gray-700 text-lg">
           Volle Kontrolle über alle Module.
         </p>
@@ -30,7 +33,7 @@ export default function AdminDashboard() {
           alt="Neue Anfrage"
           className="w-35 h-35 object-contain p-1 "
       />
-  <h1 className="text-2xl font-semibold tracking-tight mb-3 text-center p-1">Neue Anfrage</h1>
+  <h1 className="text-2xl font-semibold tracking-tight mb-3 text-center py-4">Neue Anfrage</h1>
   <p className="text-gray-600 text-center">Legen Sie eine neue Anfrage an.</p>
 </Link>
 
@@ -44,7 +47,7 @@ export default function AdminDashboard() {
           alt="Case"
           className="w-35 h-35 object-contain p-1 "
       />
-          <h1 className="text-2xl font-semibold tracking-tight mb-3 text-center p-1">Neuer Fall</h1>
+          <h1 className="text-2xl font-semibold tracking-tight mb-3 text-center py-4">Neuer Fall</h1>
           <p className="text-gray-600 text-center">
             Erstellen Sie einen neuen Beratungsfall.
           </p>
@@ -60,7 +63,7 @@ export default function AdminDashboard() {
           alt="Case"
           className="w-33 h-33 object-contain p-1 "
       />
-          <h1 className="text-2xl font-semibold tracking-tight mb-3 text-center p-1">Alle Fälle</h1>
+          <h1 className="text-2xl font-semibold tracking-tight mb-3 text-center py-4">Alle Fälle</h1>
           <p className="text-gray-600 text-center">
             Sehen und verwalten Sie alle Fälle.
           </p>
@@ -76,7 +79,7 @@ export default function AdminDashboard() {
           alt="Users"
           className="w-34 h-34 object-contain p-1 "
       />
-          <h1 className="text-2xl font-semibold tracking-tight mb-3 text-center p-1 ">Users</h1>
+          <h1 className="text-2xl font-semibold tracking-tight mb-3 text-center py-4 ">Users</h1>
           <p className="text-gray-600 text-center">
             Verwalten Sie Benutzer und Rollen.
           </p>
@@ -94,7 +97,7 @@ export default function AdminDashboard() {
           alt="Users"
           className="w-34 h-34 object-contain p-1 "
       />
-          <h1 className="text-2xl font-semibold tracking-tight mb-3 text-center p-1">Statistiken</h1>
+          <h1 className="text-2xl font-semibold tracking-tight mb-3 text-center py-4">Statistiken</h1>
           <p className="text-gray-600 text-center">
             Relevante Statistiken und Reports abrufen.
           </p>
@@ -110,7 +113,7 @@ export default function AdminDashboard() {
           alt="Users"
           className="w-34 h-34 object-contain p-1 "
       />
-          <h1 className="text-2xl font-semibold tracking-tight mb-3 text-center p-1">Settings</h1>
+          <h1 className="text-2xl font-semibold tracking-tight mb-3 text-center py-4">Settings</h1>
           <p className="text-gray-600 text-center">
             Relevante Statistiken und Reports abrufen.
           </p>
